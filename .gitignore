@@ -1,0 +1,40 @@
+# -----------------------------------------------------------------------------
+# HyperPixel v1 Bullseye
+# Ignore temporary files generated during development
+# -----------------------------------------------------------------------------
+
+# Backup files
+*.bak
+*.orig
+*.old
+*.tmp
+*.swp
+*~
+
+# Logs
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# VS Code
+.vscode/
+
+# JetBrains
+.idea/
+
+# Temporary build artifacts
+build/
+dist/
+
+# Local test files
+test/
+testing/

@@ -1,0 +1,353 @@
+#!/bin/bash
+
+# ==============================================================================
+# HyperPixel v1 Bullseye Installer
+#
+# Project : hyperpixel-v1-bullseye
+# Version : 1.0.0
+# License : MIT
+# ==============================================================================
+
+set -e
+
+################################################################################
+# Variables globales
+################################################################################
+
+PROJECT="hyperpixel-v1-bullseye"
+VERSION="1.0.0"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+CONFIG_FILE="/boot/config.txt"
+BACKUP_FILE="/boot/config.txt.hyperpixel-v1-bullseye.bak"
+
+BIN_DIR="/usr/local/bin"
+SYSTEMD_DIR="/etc/systemd/system"
+OVERLAY_DIR="/boot/overlays"
+
+################################################################################
+# Archivos a instalar
+################################################################################
+
+INSTALL_SOURCES=(
+    "bin/hyperpixel-init"
+    "systemd/hyperpixel-init.service"
+    "overlays/hyperpixel.dtbo"
+    "overlays/hyperpixel-gpio-backlight.dtbo"
+)
+
+INSTALL_DESTINATIONS=(
+    "$BIN_DIR/hyperpixel-init"
+    "$SYSTEMD_DIR/hyperpixel-init.service"
+    "$OVERLAY_DIR/hyperpixel.dtbo"
+    "$OVERLAY_DIR/hyperpixel-gpio-backlight.dtbo"
+)
+
+INSTALL_MODES=(
+    "755"
+    "644"
+    "644"
+    "644"
+)
+
+################################################################################
+# Configuración de config.txt
+################################################################################
+
+CONFIG_LINES=(
+    "dtoverlay=hyperpixel"
+    "dtoverlay=hyperpixel-gpio-backlight"
+    "framebuffer_width=800"
+    "framebuffer_height=480"
+    "enable_dpi_lcd=1"
+    "display_default_lcd=1"
+    "dpi_group=2"
+    "dpi_mode=87"
+    "display_rotate=2"
+    "hdmi_timings=800 0 40 48 40 480 0 13 3 29 0 0 0 60 0 32000000 6"
+)
+
+################################################################################
+# Utilidades
+################################################################################
+
+log() {
+    echo "[ OK ] $1"
+}
+
+error() {
+    echo "[ERROR] $1"
+    exit 1
+}
+
+################################################################################
+# Comprobaciones
+################################################################################
+
+check_root() {
+
+    log "Comprobando permisos de administrador..."
+
+    [[ "$EUID" -eq 0 ]] || error "Este instalador debe ejecutarse con sudo."
+
+}
+
+check_os() {
+
+    log "Comprobando sistema operativo..."
+
+    [[ -f /etc/os-release ]] || error "No se pudo identificar el sistema operativo."
+
+    source /etc/os-release
+
+    [[ "$ID" == "raspbian" ]] || \
+        error "Este instalador solo funciona en Raspberry Pi OS."
+
+    [[ "$VERSION_ID" == "11" ]] || \
+        error "Este instalador solo es compatible con Bullseye."
+
+}
+
+check_hardware() {
+
+    log "Comprobando hardware..."
+
+    [[ -f /proc/device-tree/model ]] || \
+        error "No se pudo identificar la Raspberry Pi."
+
+    local model
+    model=$(tr -d '\0' < /proc/device-tree/model)
+
+    [[ "$model" == Raspberry\ Pi* ]] || \
+        error "Hardware no compatible."
+
+}
+
+check_repository() {
+
+    log "Comprobando archivos del repositorio..."
+
+    local total=${#INSTALL_SOURCES[@]}
+
+    for (( i=0; i<total; i++ ))
+    do
+
+        [[ -f "$SCRIPT_DIR/${INSTALL_SOURCES[$i]}" ]] || \
+            error "Falta ${INSTALL_SOURCES[$i]}"
+
+    done
+
+}
+
+################################################################################
+# Backup
+################################################################################
+
+backup_config() {
+
+    log "Comprobando copia de seguridad..."
+
+    [[ -f "$CONFIG_FILE" ]] || \
+        error "No existe $CONFIG_FILE"
+
+    if [[ -f "$BACKUP_FILE" ]]; then
+
+        log "La copia ya existe."
+
+        return
+
+    fi
+
+    install -m 644 "$CONFIG_FILE" "$BACKUP_FILE"
+
+    log "Copia creada."
+
+}
+
+################################################################################
+# Instalación de archivos
+################################################################################
+
+install_files() {
+
+    log "Instalando archivos..."
+
+    local total=${#INSTALL_SOURCES[@]}
+
+    for (( i=0; i<total; i++ ))
+    do
+
+        local source="$SCRIPT_DIR/${INSTALL_SOURCES[$i]}"
+        local destination="${INSTALL_DESTINATIONS[$i]}"
+        local mode="${INSTALL_MODES[$i]}"
+
+        log " -> $(basename "$source")"
+
+        install -m "$mode" "$source" "$destination"
+
+    done
+
+    sync
+
+    log "Archivos instalados."
+
+}
+
+################################################################################
+# Configuración de config.txt
+################################################################################
+
+update_config() {
+
+    log "Actualizando config.txt..."
+
+    for line in "${CONFIG_LINES[@]}"
+    do
+
+        if ! grep -qxF "$line" "$CONFIG_FILE"; then
+            echo "$line" >> "$CONFIG_FILE"
+        fi
+
+    done
+
+    log "config.txt actualizado."
+
+}
+
+################################################################################
+# Servicio systemd
+################################################################################
+
+install_service() {
+
+    log "Instalando servicio..."
+
+    systemctl daemon-reload
+
+    systemctl enable hyperpixel-init.service
+
+    log "Servicio habilitado."
+
+}
+
+################################################################################
+# Touch (reservado para proyecto futuro)
+################################################################################
+
+ask_touch_install() {
+
+    echo
+    read -rp "¿Desea instalar el soporte táctil de HyperPixel v1? [s/N]: " answer
+
+    case "$answer" in
+    ""|s|S|si|Si|SI)
+
+        echo
+        echo "------------------------------------------------------------"
+        echo "El soporte táctil estará disponible en el repositorio:"
+        echo
+        echo "    hyperpixel-v1-touch-bullseye"
+        echo
+        echo "Una vez publicado podrá ejecutarse su instalador."
+        echo "------------------------------------------------------------"
+        ;;
+
+    *)
+
+        log "Instalación del soporte táctil omitida."
+        ;;
+
+esac
+
+}
+
+################################################################################
+# Comprobación final
+################################################################################
+
+check_installation() {
+
+    log "Verificando instalación..."
+
+    [[ -f "$BIN_DIR/hyperpixel-init" ]] \
+        || error "hyperpixel-init no fue instalado."
+
+    [[ -f "$SYSTEMD_DIR/hyperpixel-init.service" ]] \
+        || error "hyperpixel-init.service no fue instalado."
+
+    [[ -f "$OVERLAY_DIR/hyperpixel.dtbo" ]] \
+        || error "hyperpixel.dtbo no fue instalado."
+
+    [[ -f "$OVERLAY_DIR/hyperpixel-gpio-backlight.dtbo" ]] \
+        || error "hyperpixel-gpio-backlight.dtbo no fue instalado."
+
+    grep -qxF "dtoverlay=hyperpixel" "$CONFIG_FILE" \
+        || error "config.txt no fue actualizado."
+
+    systemctl is-enabled hyperpixel-init.service >/dev/null \
+        || error "El servicio no quedó habilitado."
+
+    log "Instalación verificada."
+
+}
+
+################################################################################
+# Finalización
+################################################################################
+
+finish() {
+
+    echo
+    echo "============================================================"
+    echo " HyperPixel v1 para Raspberry Pi OS Bullseye"
+    echo " Instalación completada correctamente."
+    echo "============================================================"
+    echo
+
+    read -rp "¿Desea reiniciar ahora? [S/n]: " answer
+
+    case "$answer" in
+    ""|s|S|si|Si|SI)
+
+        echo
+        echo "Reiniciando..."
+        reboot
+        ;;
+
+    *)
+
+        echo
+        echo "Reinicie manualmente cuando lo considere conveniente."
+        ;;
+
+esac
+
+}
+
+################################################################################
+# Programa principal
+################################################################################
+
+main() {
+
+    check_root
+    check_os
+    check_hardware
+    check_repository
+
+    backup_config
+    install_files
+    update_config
+    install_service
+
+    ask_touch_install
+
+    check_installation
+
+    finish
+
+}
+
+main "$@"
+
