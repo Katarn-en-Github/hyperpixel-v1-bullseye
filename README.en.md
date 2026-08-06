@@ -54,6 +54,7 @@ Reboot the system when the installation finishes.
 hyperpixel-v1-bullseye/
 ├── assets/
 ├── bin/
+├── docs/
 ├── overlays/
 ├── systemd/
 ├── tools/
