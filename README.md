@@ -85,6 +85,7 @@ Después del reinicio se recomienda comprobar:
 hyperpixel-v1-bullseye/
 ├── assets/
 ├── bin/
+├── docs/
 ├── overlays/
 ├── systemd/
 ├── tools/
