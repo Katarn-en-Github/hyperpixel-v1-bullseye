@@ -64,7 +64,6 @@ CONFIG_LINES=(
     "display_default_lcd=1"
     "dpi_group=2"
     "dpi_mode=87"
-    "display_rotate=2"
     "hdmi_timings=800 0 40 48 40 480 0 13 3 29 0 0 0 60 0 32000000 6"
 )
 
