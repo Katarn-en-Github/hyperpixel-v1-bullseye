@@ -202,17 +202,48 @@ update_config() {
 
     log "Actualizando config.txt..."
 
-    for line in "${CONFIG_LINES[@]}"
-    do
+    if grep -qE '^[[:space:]]*dtoverlay=vc4-kms-v3d([[:space:]]|$)' "$CONFIG_FILE"; then
+        sed -i 's/^[[:space:]]*dtoverlay=vc4-kms-v3d/#dtoverlay=vc4-kms-v3d/' "$CONFIG_FILE"
+        log "Desactivando vc4-kms-v3d para compatibilidad con HyperPixel v1."
+    fi
 
-        if ! grep -qxF "$line" "$CONFIG_FILE"; then
-            echo "$line" >> "$CONFIG_FILE"
-        fi
+    if ! grep -qE '^[[:space:]]*dtoverlay=hyperpixel([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "dtoverlay=hyperpixel" >> "$CONFIG_FILE"
+    fi
 
-    done
+    if ! grep -qE '^[[:space:]]*dtoverlay=hyperpixel-gpio-backlight([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "dtoverlay=hyperpixel-gpio-backlight" >> "$CONFIG_FILE"
+    fi
+
+    if ! grep -qE '^[[:space:]]*framebuffer_width=800([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "framebuffer_width=800" >> "$CONFIG_FILE"
+    fi
+
+    if ! grep -qE '^[[:space:]]*framebuffer_height=480([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "framebuffer_height=480" >> "$CONFIG_FILE"
+    fi
+
+    if ! grep -qE '^[[:space:]]*enable_dpi_lcd=1([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "enable_dpi_lcd=1" >> "$CONFIG_FILE"
+    fi
+
+    if ! grep -qE '^[[:space:]]*display_default_lcd=1([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "display_default_lcd=1" >> "$CONFIG_FILE"
+    fi
+
+    if ! grep -qE '^[[:space:]]*dpi_group=2([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "dpi_group=2" >> "$CONFIG_FILE"
+    fi
+
+    if ! grep -qE '^[[:space:]]*dpi_mode=87([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "dpi_mode=87" >> "$CONFIG_FILE"
+    fi
+
+    if ! grep -qE '^[[:space:]]*hdmi_timings=800 0 40 48 40 480 0 13 3 29 0 0 0 60 0 32000000 6$' "$CONFIG_FILE"; then
+        echo "hdmi_timings=800 0 40 48 40 480 0 13 3 29 0 0 0 60 0 32000000 6" >> "$CONFIG_FILE"
+    fi
 
     log "config.txt actualizado."
-
 }
 
 ################################################################################
