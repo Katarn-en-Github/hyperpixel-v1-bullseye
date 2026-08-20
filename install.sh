@@ -64,7 +64,7 @@ CONFIG_LINES=(
     "display_default_lcd=1"
     "dpi_group=2"
     "dpi_mode=87"
-    "hdmi_timings=800 0 40 48 40 480 0 13 3 29 0 0 0 60 0 32000000 6"
+    "hdmi_timings=800 0 50 20 50 480 1 3 2 3 0 0 0 60 0 32000000 6"
 )
 
 ################################################################################
@@ -238,8 +238,8 @@ update_config() {
         echo "dpi_mode=87" >> "$CONFIG_FILE"
     fi
 
-    if ! grep -qE '^[[:space:]]*hdmi_timings=800 0 40 48 40 480 0 13 3 29 0 0 0 60 0 32000000 6$' "$CONFIG_FILE"; then
-        echo "hdmi_timings=800 0 40 48 40 480 0 13 3 29 0 0 0 60 0 32000000 6" >> "$CONFIG_FILE"
+    if ! grep -qE '^[[:space:]]*hdmi_timings=800 0 50 20 50 480 1 3 2 3 0 0 0 60 0 32000000 6$' "$CONFIG_FILE"; then
+        echo "hdmi_timings=800 0 50 20 50 480 1 3 2 3 0 0 0 60 0 32000000 6" >> "$CONFIG_FILE"
     fi
 
     log "config.txt actualizado."
