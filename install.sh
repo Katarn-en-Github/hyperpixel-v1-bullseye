@@ -64,6 +64,7 @@ CONFIG_LINES=(
     "display_default_lcd=1"
     "dpi_group=2"
     "dpi_mode=87"
+    "dpi_output_format=0x6f016"
     "hdmi_timings=800 0 50 20 50 480 1 3 2 3 0 0 0 60 0 32000000 6"
 )
 
