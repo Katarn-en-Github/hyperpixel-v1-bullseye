@@ -239,6 +239,10 @@ update_config() {
         echo "dpi_mode=87" >> "$CONFIG_FILE"
     fi
 
+    if ! grep -qE '^[[:space:]]*dpi_output_format=0x6f016([[:space:]]|$)' "$CONFIG_FILE"; then
+        echo "dpi_output_format=0x6f016" >> "$CONFIG_FILE"
+    fi
+
     if grep -qE '^[[:space:]]*hdmi_timings=' "$CONFIG_FILE"; then
         sed -i '/^[[:space:]]*hdmi_timings=/d' "$CONFIG_FILE"
     fi
