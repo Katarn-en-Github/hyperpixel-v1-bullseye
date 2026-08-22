@@ -330,6 +330,27 @@ check_installation() {
 }
 
 ################################################################################
+# Limpieza
+################################################################################
+
+cleanup_installation_files() {
+
+    log "Limpiando archivos de instalación que ya no son necesarios..."
+
+    if [[ "$SCRIPT_DIR" == "/" || "$SCRIPT_DIR" == "/home" || "$SCRIPT_DIR" == "/root" ]]; then
+        error "Ruta de instalación no válida para realizar la limpieza."
+    fi
+
+    if [[ -d "$SCRIPT_DIR" ]]; then
+        rm -rf "$SCRIPT_DIR"
+        log "Archivos de instalación eliminados."
+    else
+        log "No se encontraron archivos de instalación para eliminar."
+    fi
+
+}
+
+################################################################################
 # Finalización
 ################################################################################
 
@@ -381,6 +402,7 @@ main() {
     ask_touch_install
 
     check_installation
+    cleanup_installation_files
 
     finish
 
